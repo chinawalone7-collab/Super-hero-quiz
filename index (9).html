@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinaw Alone Superhero Quiz</title>
+<style>
+body {
+  background-color: black;
+  color: gold;
+  font-family: Verdana, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1,h2 {
+  text-shadow: 2px 2px red;
+}
+img {
+  width: 230px;
+  margin: 20px auto;
+  border: 4px solid gold;
+  border-radius: 12px;
+  display: block;
+}
+button {
+  padding: 14px 30px;
+  font-size: 1.1em;
+  border-radius: 8px;
+  background-color: darkblue;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: block;
+  margin: 10px auto;
+  width: 220px;
+}
+button:hover {
+  background-color: red;
+}
+#fact {
+  margin-top: 25px;
+  font-size: 1.2em;
+  color: lightgreen;
+}
+.question {
+  margin: 25px 0;
+  font-size: 1.3em;
+}
+.option {
+  background-color: darkblue;
+  color: white;
+}
+.option:hover {
+  background-color: red;
+}
+#result {
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+#congrats {
+  display: none;
+  color: gold;
+  font-size: 2em;
+  margin-top: 20px;
+}
+#restartBtn {
+  display: none;
+  margin-top: 20px;
+}
+#quizArea {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div id="welcomeArea">
+<h1>Welcome to Chinaw Alone Superhero Quiz!</h1>
+<img id="batmanPic" src="https://upload.wikimedia.org/wikipedia/en/8/8a/Batman_DC_Comics.png" alt="Batman">
+<p>Click the image for a fun fact or start the quiz below!</p>
+<p id="fact">Click me!</p>
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div id="quizArea">
+<h2>Chinaw Alone Superhero Quiz!</h2>
+<div class="question" id="qText"></div>
+<div id="btnArea">
+<button class="option" onclick="checkAnswer(this)">Option 1</button>
+<button class="option" onclick="checkAnswer(this)">Option 2</button>
+<button class="option" onclick="checkAnswer(this)">Option 3</button>
+<button class="option" onclick="checkAnswer(this)">Option 4</button>
+</div>
+<div id="result"></div>
+<div id="congrats">🎉 Congratulations! You finished the quiz! 🎉</div>
+<button id="restartBtn" onclick="restartQuiz()">Restart Quiz</button>
+</div>
+
+<script>
+var clickTimes = 0
+var pic = document.getElementById("batmanPic")
+pic.onclick = function() {
+  clickTimes++
+  if(clickTimes==1){
+    document.getElementById("fact").textContent="Batman first appeared in 1939 in Detective Comics #27"
+  } else if(clickTimes==2){
+    document.getElementById("fact").textContent="Bruce Wayne is Batman's secret identity!"
+  } else {
+    document.getElementById("fact").textContent="You really love Batman!"
+    document.body.style.backgroundColor="darkslategray"
+  }
+}
+
+var questionsMaster = [
+{q:"Who is known as the Dark Knight?", a:"Batman", c:["Superman","Iron Man","Batman","Flash"]},
+{q:"Which villain tries to steal Thor's hammer?", a:"Loki", c:["Loki","Ultron","Joker","Thanos"]},
+{q:"Who is Spider-Man's greatest enemy?", a:"Green Goblin", c:["Doctor Doom","Green Goblin","Venom","Magneto"]},
+{q:"Which hero is known as the Man of Steel?", a:"Superman", c:["Superman","Hawkeye","Wolverine","Aquaman"]},
+{q:"Who is the leader of the X-Men?", a:"Professor X", c:["Cyclops","Professor X","Magneto","Deadpool"]},
+{q:"Which villain uses a purple gauntlet to destroy half the universe?", a:"Thanos", c:["Loki","Ultron","Thanos","Red Skull"]},
+{q:"Who is the king of Wakanda?", a:"Black Panther", c:["Black Panther","Aquaman","Doctor Strange","Hulk"]},
+{q:"Which villain is known as the Clown Prince of Crime?", a:"Joker", c:["Joker","Loki","Green Goblin","Magneto"]},
+{q:"Which hero wields a shield made of vibranium?", a:"Captain America", c:["Iron Man","Captain America","Batman","Flash"]},
+{q:"Who can manipulate reality with a wand?", a:"Scarlet Witch", c:["Scarlet Witch","Hawkeye","Black Panther","Iron Man"]}
+]
+
+var questions = []
+var current = 0
+
+function shuffle(array){
+  for(var i=array.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1))
+    var temp=array[i]
+    array[i]=array[j]
+    array[j]=temp
+  }
+  return array
+}
+
+function startQuiz(){
+  document.getElementById("welcomeArea").style.display="none"
+  document.getElementById("quizArea").style.display="block"
+  questions=shuffle(questionsMaster.slice())
+  current=0
+  showQuestion()
+}
+
+function showQuestion(){
+  if(current<questions.length){
+    var q = questions[current]
+    document.getElementById("qText").textContent = q.q
+    var btns = document.querySelectorAll(".option")
+    for(var i=0;i<btns.length;i++){
+      btns[i].textContent = q.c[i]
+      btns[i].style.backgroundColor = "darkblue"
+      btns[i].disabled=false
+      btns[i].style.marginTop=(8+Math.floor(Math.random()*6))+"px"
+      btns[i].style.width=(200+Math.floor(Math.random()*25))+"px"
+    }
+    document.getElementById("result").textContent=""
+  } else {
+    document.getElementById("quizArea").style.display="none"
+    document.getElementById("congrats").style.display="block"
+    document.getElementById("restartBtn").style.display="block"
+  }
+}
+
+function checkAnswer(btn){
+  var right = questions[current].a
+  if(btn.textContent==right){
+    btn.style.backgroundColor="green"
+    document.getElementById("result").textContent="✅ Correct!"
+  } else {
+    btn.style.backgroundColor="red"
+    document.getElementById("result").textContent="❌ Wrong! Answer: "+right
+  }
+  var btns=document.querySelectorAll(".option")
+  for(var i=0;i<btns.length;i++){ btns[i].disabled=true }
+  setTimeout(function(){
+    current++
+    showQuestion()
+  },1100)
+}
+
+function restartQuiz(){
+  questions=shuffle(questionsMaster.slice())
+  current=0
+  document.getElementById("quizArea").style.display="block"
+  document.getElementById("congrats").style.display="none"
+  document.getElementById("restartBtn").style.display="none"
+  showQuestion()
+}
+</script>
+
+</body>
+</html>
